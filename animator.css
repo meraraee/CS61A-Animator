@@ -1,0 +1,431 @@
+/* All styling for the Animator app. The .gleam files only attach class names. */
+
+* { margin: 0; padding: 0; box-sizing: border-box; }
+html, body { width: 100%; height: 100%; overflow: hidden; }
+
+/* ── Layout: two columns ─────────────────────────────────────────────────── */
+
+.app {
+  display: flex;
+  width: 100vw;
+  height: 100vh;
+  background: #1a1a2e;
+  color: #d4c5a0;
+  font-family: system-ui, sans-serif;
+  font-size: 14px;
+}
+
+/* Left column: the code editor. */
+.code-col {
+  width: 42%;
+  min-width: 320px;
+  max-width: 720px;
+  flex-shrink: 0;
+  display: flex;
+  border-right: 1px solid #3a3a5e;
+  background: #0f0f1e;
+}
+
+/* The code column stays in the DOM when collapsed, so CodeMirror keeps its
+   state; hiding it gives the right column the full width. */
+.app.code-hidden .code-col { display: none; }
+
+/* A small emoji button (the code pane's collapse toggle, and the playback
+   controls once they exist). */
+.icon-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: #2a2a4a;
+  color: #d4c5a0;
+  border: 1px solid #4a4a8a;
+  border-radius: 4px;
+  cursor: pointer;
+  font-size: 14px;
+  line-height: 1;
+  padding: 5px 8px;
+}
+.icon-btn:hover { background: #3a3a5e; }
+
+/* ── Code panel (left column) ───────────────────────────────────────────── */
+
+.code-panel {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+.code-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 14px;
+  background: #1a1a3e;
+  border-bottom: 1px solid #3a3a5e;
+}
+.code-title {
+  color: #e8d8b0;
+  font-family: 'Georgia', serif;
+  font-size: 16px;
+  letter-spacing: 1px;
+}
+
+/* Wrapper holding the editor. */
+.code-editor-wrap {
+  flex: 1;
+  min-height: 0;
+  position: relative;
+  display: flex;
+}
+/* CodeMirror mount node: grows to fill the panel. */
+.code-editor {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  overflow: hidden;
+  background: #0d0d1a;
+}
+.code-editor .cm-editor { width: 100%; height: 100%; }
+
+/* Collapsible reference of the built-ins available to draw functions. */
+.reference {
+  margin: 8px 14px 0;
+  border: 1px solid #3a3a5e;
+  border-radius: 4px;
+  background: #0d0d1a;
+  overflow: hidden;
+}
+.reference-summary {
+  padding: 6px 12px;
+  cursor: pointer;
+  color: #b8a888;
+  font-family: monospace;
+  font-size: 12px;
+  user-select: none;
+}
+.reference-summary:hover { color: #e8d8b0; }
+.reference-body {
+  padding: 4px 12px 10px;
+  border-top: 1px solid #3a3a5e;
+}
+.reference-group { margin-top: 8px; }
+.reference-group-title {
+  color: #8a8aca;
+  font-family: monospace;
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  margin-bottom: 4px;
+}
+.reference-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 10px;
+  padding: 1px 0;
+}
+.reference-sig {
+  color: #89ddff;
+  font-family: monospace;
+  font-size: 12px;
+  white-space: pre;
+}
+.reference-desc { color: #6a7a8a; font-size: 11px; }
+
+/* ── Animation area (right column) ──────────────────────────────────────── */
+
+.canvas-area {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #0a0a14;
+  container-type: size;
+}
+
+/* The interpreter's List(Path) (or its error), shown as text before the
+   animation pane is built. */
+.output {
+  align-self: stretch;
+  margin: 0;
+  padding: 16px;
+  overflow: auto;
+  font-family: ui-monospace, "SF Mono", Menlo, monospace;
+  font-size: 13px;
+  line-height: 1.5;
+  color: #cfe3ff;
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+/* Leave room for the reveal button, which only overlays this pane while the
+   code column is hidden. */
+.app.code-hidden .output { padding-top: 48px; }
+
+/* Button that reveals the code column again when it is hidden. */
+.reveal-code {
+  position: absolute;
+  top: 12px;
+  left: 12px;
+  z-index: 10;
+}
+
+/* A centred square that fits the (possibly non-square) animation area. Give your
+   <canvas> this class, so that drawings aren't stretched. */
+.canvas {
+  width: min(100cqw, 100cqh);
+  height: min(100cqw, 100cqh);
+}
+
+/* Controls for the draw input and animation playback. */
+.animation-controls {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  z-index: 10;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  max-width: calc(100% - 24px);
+  max-height: calc(100% - 24px);
+  overflow: auto;
+  gap: 12px;
+  padding: 8px 10px;
+  border: 1px solid #3a3a5e;
+  border-radius: 6px;
+  background: rgba(15, 15, 30, 0.94);
+}
+
+.slider-control {
+  display: grid;
+  gap: 4px;
+  color: #d4c5a0;
+  font-size: 12px;
+}
+
+.drawing-select-control {
+  display: grid;
+  gap: 4px;
+  color: #d4c5a0;
+  font-size: 12px;
+}
+
+.drawing-select-control select {
+  min-width: 150px;
+  max-width: 220px;
+  padding: 4px 6px;
+  border: 1px solid #4a4a8a;
+  border-radius: 4px;
+  background: #0d0d1a;
+  color: #d4c5a0;
+}
+
+.slider-control input[type="range"] { width: 150px; }
+.playback-btn { white-space: nowrap; }
+
+.palette-control { display: grid; gap: 4px; color: #d4c5a0; font-size: 12px; }
+.palette { display: flex; align-items: center; gap: 4px; }
+.color-swatch {
+  width: 19px;
+  height: 19px;
+  border: 2px solid #777;
+  border-radius: 50%;
+  cursor: pointer;
+}
+.color-swatch[aria-pressed="true"] { outline: 2px solid #fff; outline-offset: 2px; }
+.color-actions {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px;
+}
+.color-actions .icon-btn { width: 100%; white-space: nowrap; }
+.multi-color-button[aria-pressed="true"] { border-color: #d4c5a0; color: #fff; }
+.reset-color-button { opacity: 0.9; }
+.color-help { font-size: 11px; opacity: 0.8; }
+.delete-drawing { color: #ffb3b3; }
+.normal-canvas-screen {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.game-screen {
+  position: absolute;
+  z-index: 8;
+  inset: 0;
+  overflow: hidden;
+  color: #d4c5a0;
+}
+.game-canvas {
+  position: absolute;
+  z-index: 0;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+}
+.study-gallery-labels {
+  position: absolute;
+  z-index: 1;
+  top: 50%;
+  left: 50%;
+  width: min(100cqw, 100cqh);
+  height: min(100cqw, 100cqh);
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+}
+.study-gallery-label {
+  position: absolute;
+  transform: translateX(-50%);
+  padding: 2px 4px;
+  border-radius: 4px;
+  color: #f4e6c4;
+  background: rgba(10, 10, 20, 0.84);
+  font-size: clamp(8px, 1.35cqw, 11px);
+  line-height: 1.2;
+  white-space: nowrap;
+}
+.game-screen-header {
+  position: absolute;
+  z-index: 2;
+  top: 14px;
+  left: 18px;
+  right: 18px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.game-screen-header h1 { font-size: 22px; color: #e8d8b0; }
+.game-setup {
+  position: absolute;
+  z-index: 2;
+  bottom: 12px;
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  width: min(760px, calc(100% - 24px));
+  padding: 10px 14px;
+  border-radius: 12px;
+  background: rgba(10, 10, 20, 0.88);
+  text-align: center;
+}
+.game-setup > p:first-child { max-width: 700px; line-height: 1.35; }
+.game-level-prompt { font-weight: 700; }
+.game-level-description { min-height: 20px; color: #aaa5a0; font-size: 13px; }
+.game-difficulties, .guess-answers { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; }
+.difficulty-button.selected { outline: 2px solid #ffd166; }
+.game-start { padding: 9px 20px; font-weight: 700; }
+.game-round-controls {
+  position: absolute;
+  z-index: 2;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  display: grid;
+  justify-items: center;
+  gap: 10px;
+  padding: 14px 18px 18px;
+  background: rgba(10, 10, 20, 0.86);
+  text-align: center;
+}
+.guess-answers { max-width: 740px; }
+.guess-feedback { min-height: 20px; font-weight: 700; }
+.next-round { justify-self: center; }
+.game-results {
+  position: absolute;
+  z-index: 2;
+  inset: 72px 16px 16px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  text-align: center;
+}
+.game-results h2 { margin: 0; font-size: 25px; }
+.game-score { margin: 0; font-size: 48px; font-weight: 800; }
+.game-result-message { max-width: 420px; margin: 0; line-height: 1.5; }
+.perfect-celebration { position: relative; display: grid; place-items: center; }
+.confetti-burst { position: absolute; inset: 50% auto auto 50%; width: 0; height: 0; pointer-events: none; }
+.confetti-piece {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 7px;
+  height: 12px;
+  border-radius: 2px;
+  background: #ffd166;
+  animation: confetti-scatter 1100ms cubic-bezier(.16, .7, .3, 1) both;
+}
+.confetti-piece:nth-child(3n) { background: #ef476f; }
+.confetti-piece:nth-child(3n + 1) { background: #06d6a0; }
+.confetti-piece:nth-child(3n + 2) { background: #118ab2; }
+.confetti-piece:nth-child(1) { --dx: -86px; --dy: -52px; --turn: 220deg; }
+.confetti-piece:nth-child(2) { --dx: -64px; --dy: -92px; --turn: -140deg; }
+.confetti-piece:nth-child(3) { --dx: -38px; --dy: -68px; --turn: 260deg; }
+.confetti-piece:nth-child(4) { --dx: -15px; --dy: -108px; --turn: -210deg; }
+.confetti-piece:nth-child(5) { --dx: 13px; --dy: -72px; --turn: 180deg; }
+.confetti-piece:nth-child(6) { --dx: 38px; --dy: -105px; --turn: -240deg; }
+.confetti-piece:nth-child(7) { --dx: 66px; --dy: -62px; --turn: 300deg; }
+.confetti-piece:nth-child(8) { --dx: 91px; --dy: -88px; --turn: -180deg; }
+.confetti-piece:nth-child(9) { --dx: -100px; --dy: -12px; --turn: 240deg; }
+.confetti-piece:nth-child(10) { --dx: -54px; --dy: -28px; --turn: -200deg; }
+.confetti-piece:nth-child(11) { --dx: 56px; --dy: -30px; --turn: 280deg; }
+.confetti-piece:nth-child(12) { --dx: 104px; --dy: -8px; --turn: -260deg; }
+@keyframes confetti-scatter {
+  0% { opacity: 0; transform: translate(0, 0) rotate(0) scale(.3); }
+  15% { opacity: 1; }
+  100% { opacity: 0; transform: translate(var(--dx), var(--dy)) rotate(var(--turn)) scale(.8); }
+}
+.perfect-graffiti {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  padding: 8px 14px;
+  border: 2px solid #ff4fa3;
+  border-radius: 10px;
+  color: #ffd166;
+  background: rgba(66, 24, 76, 0.82);
+  font-weight: 900;
+  letter-spacing: 1px;
+  text-shadow: 2px 2px #ef476f, -1px -1px #118ab2;
+  transform-origin: center;
+  animation: graffiti-pop 700ms cubic-bezier(.2, 1.8, .4, 1) both;
+}
+@keyframes graffiti-pop {
+  0% { opacity: 0; transform: scale(.12) rotate(-16deg); }
+  72% { opacity: 1; transform: scale(1.14) rotate(3deg); }
+  100% { opacity: 1; transform: scale(1) rotate(-3deg); }
+}
+/* Optional light theme; the canvas keeps the same size and drawing behavior. */
+.app.light-mode { background: #f4f1e9; color: #292521; }
+.light-mode .code-col { background: #fff; border-color: #d5d0c6; }
+.light-mode .code-header { background: #ece7dc; border-color: #d5d0c6; }
+.light-mode .code-title { color: #39342c; }
+.light-mode .code-editor,
+.light-mode .reference { background: #fbfaf7; }
+.light-mode .code-editor .cm-editor { filter: invert(0.9) hue-rotate(180deg); }
+.light-mode .canvas-area { background: #fffdf8; }
+.light-mode .animation-controls { background: rgba(255, 255, 255, 0.96); border-color: #c8c1b4; }
+.light-mode .slider-control,
+.light-mode .drawing-select-control,
+.light-mode .palette-control { color: #39342c; }
+.light-mode .drawing-select-control select { background: #fff; color: #292521; border-color: #bcb5a8; }
+.light-mode .icon-btn { background: #eee9df; color: #292521; border-color: #c8c1b4; }
+.light-mode .icon-btn:hover { background: #e2dbce; }
+.light-mode .game-screen { color: #292521; }
+.light-mode .game-screen-header h1 { color: #39342c; }
+.light-mode .game-level-description { color: #625d55; }
+.light-mode .game-setup { background: rgba(255, 253, 248, 0.94); }
+.light-mode .study-gallery-label { color: #292521; background: rgba(255, 253, 248, 0.9); }
+.light-mode .game-round-controls { background: rgba(255, 253, 248, 0.92); }
+
